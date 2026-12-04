@@ -1,0 +1,521 @@
+{
+  "rules": {
+    "posts": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('settings').child('locked').val() !== true && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now) && newData.child('uid').val() === auth.uid && newData.child('name').val() + '@cuttingroom.app' === auth.token.email) || (data.exists() && !newData.exists() && (data.child('uid').val() === auth.uid || (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('delete').exists()))) || (data.exists() && newData.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid && newData.child('t').val() === data.child('t').val() && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now)))",
+        ".validate": "newData.hasChildren(['uid','name','title','t'])",
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 100"
+        },
+        "song": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "show": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "details": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "picked": {
+          ".write": "auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('pick').exists())",
+          ".validate": "newData.isBoolean() && auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('pick').exists())"
+        },
+        "yrep": {
+          ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+          ".validate": "newData.isBoolean() && auth != null && auth.token.email === 'yusufae@cuttingroom.app'"
+        },
+        "tag": {
+          ".write": "auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('tag').exists())",
+          ".validate": "newData.isString() && newData.val().length <= 20 && auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('tag').exists())"
+        },
+        "tool": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "tags": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "pinned": {
+          ".write": "auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('pin').exists())",
+          ".validate": "newData.isBoolean() && auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('pin').exists())"
+        },
+        "entries": {
+          "$eid": {
+            ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('name').val() + '@cuttingroom.app' === auth.token.email && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now)) || (data.exists() && !newData.exists() && (data.child('uid').val() === auth.uid || auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('delcomment').exists())))",
+            ".validate": "newData.hasChildren(['uid','name','url','t'])",
+            "uid": {
+              ".validate": "newData.isString()"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+            },
+            "url": {
+              ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^https:\\/\\/(www\\.|m\\.|vm\\.)?(youtube\\.com|youtu\\.be|tiktok\\.com|instagram\\.com)\\/[^\\s<>\"']*$/)"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "reactions": {
+      ".read": true,
+      "$pid": {
+        "$type": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+            ".validate": "($type === 'like' || $type === 'repost' || $type === 'edit') && newData.val() === true"
+          }
+        }
+      }
+    },
+    "users": {
+      ".read": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['name','t']) && newData.child('name').val() + '@cuttingroom.app' === auth.token.email",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "banned": {
+      ".read": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+      "$uid": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.isBoolean()"
+      }
+    },
+    "pro": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.isBoolean()"
+      }
+    },
+    "follows": {
+      ".read": true,
+      "$uid": {
+        "$t": {
+          ".write": "auth != null && auth.uid === $uid && $t !== $uid",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "announcement": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+      ".validate": "newData.hasChildren(['text','t']) && newData.child('text').val().length <= 140",
+      "text": {
+        ".validate": "newData.isString()"
+      },
+      "t": {
+        ".validate": "newData.isNumber()"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "profiles": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+        ".validate": "newData.hasChildren(['bio','t'])",
+        "bio": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "saved": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$pid": {
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && auth.token.email === 'yusufae@cuttingroom.app'))",
+        ".validate": "newData.hasChildren(['pid','uid','by','title','author','t'])",
+        "pid": {
+          ".validate": "newData.isString()"
+        },
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "author": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "comments": {
+      ".read": true,
+      "$pid": {
+        "$cid": {
+          ".write": "auth != null && ((!data.exists() && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now) && newData.child('uid').val() === auth.uid && newData.child('name').val() + '@cuttingroom.app' === auth.token.email) || (data.exists() && !newData.exists() && (data.child('uid').val() === auth.uid || (auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('delcomment').exists()))))",
+          ".validate": "newData.hasChildren(['uid','name','text','t'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "parent": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "notifs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && auth.uid !== $uid && !root.child('banned').child(auth.uid).exists() && newData.child('by').val() + '@cuttingroom.app' === auth.token.email) || (auth.uid === $uid && data.exists() && !newData.exists()))",
+          ".validate": "newData.hasChildren(['type','by','t'])",
+          "type": {
+            ".validate": "newData.isString() && (newData.val() === 'like' || newData.val() === 'repost' || newData.val() === 'edit' || newData.val() === 'comment' || newData.val() === 'follow' || newData.val() === 'pick' || newData.val() === 'clike' || newData.val() === 'reply' || newData.val() === 'gift' || newData.val() === 'entry')"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "pid": {
+            ".validate": "newData.isString()"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "dms": {
+      "$cid": {
+        ".read": "auth != null && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid))",
+        "$mid": {
+          ".write": "auth != null && ($cid.beginsWith(auth.uid + '_') || $cid.endsWith('_' + auth.uid)) && !data.exists() && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now) && newData.child('from').val() === auth.uid",
+          ".validate": "newData.hasChildren(['from','text','t'])",
+          "from": {
+            ".validate": "newData.isString()"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$peer": {
+          ".write": "auth != null && !root.child('banned').child(auth.uid).exists() && (auth.uid === $uid || (auth.uid === $peer && newData.child('name').val() + '@cuttingroom.app' === auth.token.email))",
+          ".validate": "newData.hasChildren(['name','last','by','t'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "last": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "by": {
+            ".validate": "newData.isString()"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "names": {
+      ".read": true,
+      "$n": {
+        ".write": "auth != null && !data.exists() && ((newData.val() === auth.uid && $n + '@cuttingroom.app' === auth.token.email) || auth.token.email === 'yusufae@cuttingroom.app')",
+        ".validate": "newData.isString()"
+      }
+    },
+    "clikes": {
+      ".read": true,
+      "$cid": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists()",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "ranks": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.hasChildren(['name','color'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 14"
+        },
+        "color": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "perms": {
+          "delete": {
+            ".validate": "newData.isBoolean()"
+          },
+          "tag": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pick": {
+            ".validate": "newData.isBoolean()"
+          },
+          "more": {
+            ".validate": "newData.isBoolean()"
+          },
+          "delcomment": {
+            ".validate": "newData.isBoolean()"
+          },
+          "more20": {
+            ".validate": "newData.isBoolean()"
+          },
+          "fast": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pin": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$x": {
+            ".validate": false
+          }
+        },
+        "shop": {
+          ".validate": "newData.isBoolean()"
+        },
+        "price": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "was": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "userranks": {
+      ".read": true,
+      "$uid": {
+        "$rid": {
+          ".write": "auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || (auth.uid === $uid && (!newData.exists() || (newData.val() === true && (root.child('userranks').child($uid).val() === $rid || (!data.exists() && root.child('ranks').child($rid).child('shop').val() === true && newData.parent().parent().parent().child('credits').child($uid).val() === (root.child('credits').child($uid).exists() ? root.child('credits').child($uid).val() : 0) - root.child('ranks').child($rid).child('price').val()))))))",
+          ".validate": "newData.val() === true && root.child('ranks').child($rid).exists()"
+        }
+      }
+    },
+    "settings": {
+      ".read": true,
+      "locked": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.isBoolean()"
+      },
+      "words": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.isString() && newData.val().length <= 600"
+      },
+      "challenge": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.hasChildren(['title','t','ends'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 60"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "ends": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "ips": {
+      "$h": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "credits": {
+      ".read": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'yusufae@cuttingroom.app')",
+        ".write": "auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || (auth.uid === $uid && newData.isNumber() && newData.val() >= 0 && (newData.val() < (data.exists() ? data.val() : 0) || (newData.val() === (data.exists() ? data.val() : 0) + 50 + (newData.parent().parent().child('streak').child($uid).child('count').val() % 7 === 0 ? 100 : 0) && newData.parent().parent().child('streak').child($uid).child('day').val() > (root.child('streak').child($uid).child('day').exists() ? root.child('streak').child($uid).child('day').val() : 0)))))",
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+      }
+    },
+    "userperms": {
+      ".read": true,
+      "$uid": {
+        "$p": {
+          "$rid": {
+            ".write": "auth != null && (auth.token.email === 'yusufae@cuttingroom.app' || (auth.uid === $uid && (!newData.exists() || (newData.val() === true && root.child('ranks').child($rid).child('perms').child($p).val() === true && newData.parent().parent().parent().parent().child('userranks').child($uid).child($rid).val() === true))))",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    },
+    "streak": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'yusufae@cuttingroom.app')",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['day','count'])",
+        "day": {
+          ".validate": "newData.isNumber() && newData.val() * 86400000 <= now && now < (newData.val() + 1) * 86400000 && newData.val() > (data.exists() ? data.val() : 0)"
+        },
+        "count": {
+          ".validate": "newData.isNumber() && newData.val() === (data.parent().child('day').val() === newData.parent().child('day').val() - 1 ? data.val() + 1 : 1)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "muted": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'yusufae@cuttingroom.app')",
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "log": {
+      ".read": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'yusufae@cuttingroom.app'",
+        ".validate": "newData.hasChildren(['text','t']) && newData.child('text').isString() && newData.child('text').val().length <= 120",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "text": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "chat": {
+      "$room": {
+        ".read": true,
+        "$id": {
+          ".write": "auth != null && ($room === 'global' || $room === 'shows') && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('name').val() + '@cuttingroom.app' === auth.token.email && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now)) || (data.exists() && !newData.exists() && (data.child('uid').val() === auth.uid || auth.token.email === 'yusufae@cuttingroom.app' || root.child('userperms').child(auth.uid).child('delcomment').exists())))",
+          ".validate": "newData.hasChildren(['uid','name','text','t'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+          },
+          "show": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "re": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "rn": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "rt": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "react": {
+      "$scope": {
+        ".read": "$scope.beginsWith('c-') || (auth != null && $scope.contains(auth.uid))",
+        "$mid": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !root.child('banned').child(auth.uid).exists() && !(root.child('muted').child(auth.uid).exists() && root.child('muted').child(auth.uid).val() > now) && (($scope === 'c-global' || $scope === 'c-shows') || ($scope.beginsWith('d-') && $scope.contains(auth.uid)))",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    }
+  }
+}
